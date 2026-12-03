@@ -1,0 +1,33 @@
+# Finetune recipe overlay, layered as an extra --config on a finetune stack; replaces only the
+# trainer budget and the optimizer/scheduler block.
+# No model.class_path here - naming one would substitute the base config's finetuner class.
+# A 12000-step head-only stage, then joint training with a 0.65 per-layer learning-rate decay.
+
+trainer:
+  max_steps: 40000
+  # EarlyStopping cannot fire before this step; it must stay well past unfreeze_at_step, or a
+  # plateaued head-only stage ends the run before the backbone trains.
+  min_steps: 24000
+  callbacks:
+    - class_path: lijepa.finetune.callbacks.StagedUnfreeze
+      init_args:
+        unfreeze_at_step: 12000
+model:
+  init_args:
+    layer_lr_decay: 0.65
+
+lightning_config:
+  optimizer_class: pytorch_optimizer.Lion
+  optimizer_kwargs:
+    lr: 0.0003
+    betas:
+      - 0.9
+      - 0.999
+    weight_decay: 0.0
+  scheduler_class: torch.optim.lr_scheduler.CosineAnnealingLR
+  scheduler_kwargs:
+    T_max: 40000
+    eta_min: 0.0
+  scheduler_config:
+    interval: step
+    frequency: 1

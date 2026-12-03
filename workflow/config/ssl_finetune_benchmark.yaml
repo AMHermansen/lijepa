@@ -1,0 +1,197 @@
+base_output_dir: /path/to/lijepa_outputs/ssl_finetune_benchmark
+project_name: lijepa_example_finetuning
+
+# Single fixed seed for SSL pretraining; every finetune run below (regardless
+# of its own seed) loads this one checkpoint.
+ssl_seed: 0
+
+# Finetune seeds - vary downstream training/init only.
+seeds:
+  - 0
+  - 1
+  - 2
+  - 3
+  - 4
+
+finetune_val_limit_samples: 100000
+
+# Tasks this workflow runs and plots.
+task_names:
+  - jetclass
+  - cwola
+  - toptag
+
+# pretrain_run names a run of workflow/config/pretrain_runs.yaml; architecture keys the method's
+# from-scratch finetune runs, which are shared by every method of that architecture.
+# task_pretrain_runs replaces pretrain_run for a task with different inputs (top
+# tagging: 4-momenta only). Top tagging runs only the LeJEPA methods: a method without a
+# finetune_config_names entry for a task is not run on it.
+methods:
+  lgatrslim:
+    pretrain_run: lgatr_default
+    task_pretrain_runs: {toptag: lgatr_toptag_inputs}
+    architecture: lgatr
+    supports_pooled_finetune: true
+  scalar_transformer:
+    pretrain_run: transformer_default
+    task_pretrain_runs: {toptag: scalar_transformer_toptag_inputs}
+    architecture: scalar_transformer
+    supports_pooled_finetune: true
+  # The rino_scalar checkpoint, finetuned from its student branch.
+  rino_student:
+    pretrain_run: rino_scalar
+    architecture: scalar_transformer
+    supports_pooled_finetune: true
+    checkpoint_branch: student
+  ssfm:
+    pretrain_run: ssfm_memory_token
+    architecture: scalar_transformer
+    supports_pooled_finetune: true
+  # JetGPT trains no pooling head: every mode reads the last-token latent its pretraining probe reads,
+  # through a weight-free head (helpers/pretrain_fragments.py, FIXED_POOLING_METHOD_FRAGMENTS). Its
+  # scratch reference is the causal gpt architecture: the same GPTEncoderBackbone and head without a
+  # checkpoint.
+  omnijet:
+    pretrain_run: omnijet_gpt_vq_id_ip
+    architecture: gpt
+    supports_pooled_finetune: true
+
+# One metric-vs-datasize figure set per entry: its files are named
+# {task}_vs_datasize{suffix}[_publication].{png,pdf} and plot the listed methods, in this order
+# (each architecture's scratch series is its own legend row). When frozen and finetuned runs are
+# both shown they share one figure: frozen on the left, finetuned and scratch on the right.
+# hidden_modes (optional) leaves finetune modes out of the figure; they stay in the CSV next to it.
+# panels (optional, default split) is `combined` to draw frozen and finetuned runs in one panel.
+plot_sets:
+  - suffix: ""
+    methods: [lgatrslim, scalar_transformer, rino_student, ssfm, omnijet]
+  - suffix: "_combined"
+    methods: [lgatrslim, scalar_transformer, rino_student, ssfm, omnijet]
+    panels: combined
+  - suffix: "_full_pretrained_only"
+    methods: [lgatrslim, scalar_transformer, rino_student, ssfm, omnijet]
+    hidden_modes: [scratch, frozen_backbone_and_pooling]
+
+# Downstream task suite. finetune_config_names is keyed by method,
+# scratch_config_names by architecture; both reuse one fragment stack per
+# (task, family), and modes differ only in the CLI overrides ssl_finetune_benchmark.smk
+# adds. rino_student and ssfm reuse scalar_transformer's stacks. Pooling
+# fragments are derived from the pretrain run's head
+# (helpers/pretrain_fragments.py), so none is listed.
+#
+# size_flag is the CLI override sweeping the data-size axis:
+#   - jetclass/toptag: --data.init_args.train_limit_samples (total train
+#     samples); the data field is polymorphic, hence "init_args.".
+#   - cwola: --data.train_num_signal (signal count; background stays fixed). The
+#     datamodule is not polymorphic, so there is no "init_args." segment.
+jetclass_lgatr_config_names: &jetclass_lgatr_config_names
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_drop_kinematics.yaml
+jetclass_scalar_transformer_config_names: &jetclass_scalar_transformer_config_names
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/scalar_transformer_encoder_finetune_128d_8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_all.yaml
+jetclass_gpt_config_names: &jetclass_gpt_config_names
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/gpt_encoder_finetune_128d_8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_all.yaml
+cwola_lgatr_config_names: &cwola_lgatr_config_names
+  - fragments/tasks/finetune_task_cwola.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/data_modes/cwola_data_scalar_feature_mode_drop_kinematics.yaml
+cwola_scalar_transformer_config_names: &cwola_scalar_transformer_config_names
+  - fragments/tasks/finetune_task_cwola.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/scalar_transformer_encoder_finetune_128d_8h_6blk.yaml
+  - fragments/data_modes/cwola_data_scalar_feature_mode_all.yaml
+cwola_gpt_config_names: &cwola_gpt_config_names
+  - fragments/tasks/finetune_task_cwola.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/gpt_encoder_finetune_128d_8h_6blk.yaml
+  - fragments/data_modes/cwola_data_scalar_feature_mode_all.yaml
+# Top tagging has 4-momenta only, so its stacks use the reduced feature modes.
+toptag_lgatr_config_names: &toptag_lgatr_config_names
+  - fragments/tasks/finetune_task_toptag.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_angular_only.yaml
+toptag_scalar_transformer_config_names: &toptag_scalar_transformer_config_names
+  - fragments/tasks/finetune_task_toptag.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/scalar_transformer_encoder_finetune_128d_8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_kinematics_only.yaml
+
+tasks:
+  jetclass:
+    # Total train samples, stratified evenly over the 10 class folders
+    # (10_000_000 = full train set).
+    data_sizes:
+      - 1000
+      - 10000
+      - 100000
+      - 1000000
+    finetune_config_names:
+      lgatrslim: *jetclass_lgatr_config_names
+      scalar_transformer: *jetclass_scalar_transformer_config_names
+      rino_student: *jetclass_scalar_transformer_config_names
+      ssfm: *jetclass_scalar_transformer_config_names
+      omnijet: *jetclass_gpt_config_names
+    scratch_config_names:
+      lgatr: *jetclass_lgatr_config_names
+      scalar_transformer: *jetclass_scalar_transformer_config_names
+      gpt: *jetclass_gpt_config_names
+    metric_name: val/acc
+    metric_mode: max
+    train_command: lijepa-finetune fit
+    size_flag: train_limit_samples
+    batch_size_flag: data_config.batch_size
+  cwola:
+    # Number of signal-process samples (rare-signal regime).
+    data_sizes:
+      - 500
+      - 1000
+      - 5000
+      - 10000
+      - 100000
+    finetune_config_names:
+      lgatrslim: *cwola_lgatr_config_names
+      scalar_transformer: *cwola_scalar_transformer_config_names
+      rino_student: *cwola_scalar_transformer_config_names
+      ssfm: *cwola_scalar_transformer_config_names
+      omnijet: *cwola_gpt_config_names
+    scratch_config_names:
+      lgatr: *cwola_lgatr_config_names
+      scalar_transformer: *cwola_scalar_transformer_config_names
+      gpt: *cwola_gpt_config_names
+    metric_name: val/sic
+    metric_mode: max
+    train_command: lijepa-cwola fit
+    size_flag: train_num_signal
+    batch_size_flag: batch_size
+  toptag:
+    # Top-vs-QCD dataset (arXiv:1902.09914). 1211000 is the full train row count.
+    data_sizes:
+      - 1000
+      - 10000
+      - 100000
+      - 1211000
+    # Capped validation set (full set is 403000 jets).
+    val_limit_samples: 10000
+    eval_batch_size: 1000
+    finetune_config_names:
+      lgatrslim: *toptag_lgatr_config_names
+      scalar_transformer: *toptag_scalar_transformer_config_names
+    scratch_config_names:
+      lgatr: *toptag_lgatr_config_names
+      scalar_transformer: *toptag_scalar_transformer_config_names
+    metric_name: val/acc
+    metric_mode: max
+    plot_y_min: 0.85
+    train_command: lijepa-finetune fit
+    size_flag: train_limit_samples
+    batch_size_flag: batch_size

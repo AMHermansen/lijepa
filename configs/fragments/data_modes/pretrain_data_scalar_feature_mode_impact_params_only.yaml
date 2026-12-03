@@ -1,0 +1,5 @@
+# Scalar channel restricted to the four impact-parameter features, true
+# Lorentz scalars - pairs with an encoder that also has no beam-axis spurion,
+# for an end-to-end globally Lorentz-invariant representation.
+data:
+  scalar_feature_mode: impact_params_only

@@ -1,0 +1,10 @@
+# GPTEncoderBackbone geometry matching fragments/methods/omnijet_gpt_method.yaml - must be used with a JetGPT
+# checkpoint.
+model:
+  init_args:
+    encoder_backbone:
+      class_path: lijepa.encoders.pretrained_encoder_backbone.GPTEncoderBackbone
+      init_args:
+        scalar_dim: 128
+        num_blocks: 6
+        num_heads: 8

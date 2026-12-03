@@ -1,0 +1,38 @@
+jobs: 16
+executor: slurm
+verbose: true
+printshellcmds: true
+
+default-resources:
+  # Cluster-specific: replace the YOUR_* values here and under set-resources.
+  slurm_account: YOUR_SLURM_ACCOUNT
+  # Every GPU rule runs here, so the partition must allow the longest rule runtime (2880 min = 48 h).
+  slurm_partition: YOUR_GPU_PARTITION
+  runtime: 2880 # 48h
+  mem_mb: 16000
+  threads: 1
+  cpus_per_task: 8
+  # SLURM node-feature expression selecting GPUs with at least 24 GB of memory; "" means no constraint.
+  constraint: YOUR_GPU_CONSTRAINT
+  gpu: 1
+
+# CPU-only rules (plots and result collection). Names of rules a workflow lacks are ignored.
+set-resources:
+  plot_linsep_comparison:
+    slurm_partition: &cpu_partition YOUR_CPU_PARTITION
+  plot_finetune_benchmark:
+    slurm_partition: *cpu_partition
+  plot_sweep:
+    slurm_partition: *cpu_partition
+  finetune_results_csv:
+    slurm_partition: *cpu_partition
+  plot_augmentation_comparison:
+    slurm_partition: *cpu_partition
+  plot_augmentation_comparison_rino_vs_jetclr:
+    slurm_partition: *cpu_partition
+  plot_augmentation_comparison_by_probe:
+    slurm_partition: *cpu_partition
+  plot_augmentation_comparison_by_encoder:
+    slurm_partition: *cpu_partition
+
+sdm: env-modules

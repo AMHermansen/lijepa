@@ -1,0 +1,12 @@
+# Finetune pooling head that loads the lgatr_pooling_pretrain_class_attention.yaml head.
+# in_s_channels is 96 scalar_dim + 32 vector_channels.
+model:
+  init_args:
+    use_vector_invariants: true
+    pooling_head:
+      class_path: lijepa.encoders.pooling_head.ClassAttentionPoolingHead
+      init_args:
+        in_s_channels: 128
+        out_features: 128
+        num_blocks: 2
+        num_heads: 8

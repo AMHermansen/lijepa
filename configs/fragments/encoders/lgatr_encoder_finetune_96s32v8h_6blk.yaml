@@ -1,0 +1,18 @@
+# LGATrEncoderBackbone geometry: 96 scalar / 32 vector channels, 6 blocks, 8
+# heads - the finetuning-side shape of
+# configs/fragments/encoders/lgatr_encoder_pretrain_96s32v8h_6blk.yaml. A finetuning
+# config loading a checkpoint pretrained with that fragment must use this one,
+# not restate the values inline, so the two stay in sync.
+model:
+  init_args:
+    encoder_backbone:
+      class_path: lijepa.encoders.pretrained_encoder_backbone.LGATrEncoderBackbone
+      init_args:
+        scalar_dim: 96
+        vector_channels: 32
+        num_blocks: 6
+        num_heads: 8
+        use_spurion: true
+        beam_spurion: lightlike
+        beam_mirror: true
+        add_time_spurion: true

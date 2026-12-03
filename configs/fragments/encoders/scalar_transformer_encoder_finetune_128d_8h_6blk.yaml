@@ -1,0 +1,12 @@
+# ScalarTransformerEncoderBackbone geometry matching
+# scalar_transformer_encoder_pretrain_128d_8h_6blk.yaml - must be used with a
+# checkpoint pretrained under that exact fragment.
+model:
+  init_args:
+    encoder_backbone:
+      class_path: lijepa.encoders.pretrained_encoder_backbone.ScalarTransformerEncoderBackbone
+      init_args:
+        scalar_dim: 128
+        num_blocks: 6
+        num_heads: 8
+        use_register_token: true

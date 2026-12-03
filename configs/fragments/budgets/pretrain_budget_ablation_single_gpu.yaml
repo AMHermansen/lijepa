@@ -1,0 +1,14 @@
+# Single-GPU pretrain budget: 200k steps, batch size 1000. Used by every SSL
+# pretrain run in this project. Pair with
+# --lightning_config.scheduler_kwargs.total_steps=200000
+# --lightning_config.scheduler_kwargs.warmup_steps=5000 at the CLI (a linked
+# top-level argument can't be layered via --config).
+trainer:
+  accelerator: gpu
+  strategy: auto
+  devices: 1
+  num_nodes: 1
+  max_steps: 200000
+data:
+  data_config:
+    batch_size: 1000

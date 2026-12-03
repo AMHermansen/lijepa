@@ -1,0 +1,10 @@
+# Inputs of a dataset with 4-momentum only (no impact parameters, no particle ID),
+# e.g. top tagging: only the angular scalars (delta_eta, delta_phi, delta_r) and no
+# particle-ID embedding in the encoder (the JetClass IDs in the batch are ignored).
+# Kinematics stay in the vector channel; pairs with an encoder that has one (LGATr).
+data:
+  scalar_feature_mode: angular_only
+model:
+  init_args:
+    encoder:
+      use_particle_id: false

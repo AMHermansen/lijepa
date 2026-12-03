@@ -1,0 +1,27 @@
+# Shared SSL pretraining skeleton: trainer precision/validation settings
+# plus JetClass data paths, common to every SSL method.
+# Layer (in order) a method fragment, an encoder geometry fragment, a pooling
+# fragment, a data_scalar_feature_mode_* fragment and a pretrain_budget_*
+# fragment on top of this one. omnijet_gpt_method.yaml carries its own encoder
+# block and takes no encoder or pooling fragment.
+seed_everything: true
+trainer:
+  precision: bf16-mixed
+  gradient_clip_val: 1.0
+  fast_dev_run: false
+  limit_val_batches: 500
+  val_check_interval: 5000
+data:
+  data_paths:
+    train_folder: /path/to/jetclass/train_out_100M
+    val_folder: /path/to/jetclass/val_out
+    test_folder: /path/to/jetclass/test_out_20M
+    predict_folder: /path/to/jetclass/val_out
+  num_workers: 0
+  max_track_length:
+    - 128
+    - 128
+  data_config:
+    bin_size: 1000
+    shuffle: true
+    infinite: true

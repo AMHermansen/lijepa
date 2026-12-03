@@ -1,0 +1,27 @@
+base_output_dir: /path/to/lijepa_outputs/linsep_comparison
+
+# Single seed, matching the augmentation and views sweeps.
+seeds:
+  - 0
+
+# Families that also get their own chart of just their arms (keys of _FAMILY_KEYS in
+# scripts/plot_linsep_comparison.py).
+plot_families:
+  - ssfm
+  - omnijet
+
+# Arm label -> shared pretrain registry run (workflow/config/pretrain_runs.yaml).
+# Established baselines first, LeJEPA last, so figures reading this order draw
+# LeJEPA at the far right. lejepa_scalar/lejepa_lgatr are the baseline LeJEPA
+# runs (default view augmentation).
+methods:
+  ssfm_cross_attention: ssfm_cross_attention
+  ssfm_memory_token: ssfm_memory_token
+  ssfm_adaln: ssfm_adaln
+  omnijet_gpt_vq: omnijet_gpt_vq
+  omnijet_gpt_vq_id: omnijet_gpt_vq_id
+  omnijet_gpt_vq_ip: omnijet_gpt_vq_ip
+  omnijet_gpt_vq_id_ip: omnijet_gpt_vq_id_ip
+  rino_scalar: rino_scalar
+  lejepa_scalar: transformer_default
+  lejepa_lgatr: lgatr_default

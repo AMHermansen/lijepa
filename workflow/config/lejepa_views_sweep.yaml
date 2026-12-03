@@ -1,0 +1,17 @@
+project_name: lijepa_example
+
+# Names the plots/<sweep_name>/ output folder and its files.
+sweep_name: lejepa_views_sweep
+x_label: Number of views per jet
+
+# One finetune + final validate per (num_views, seed).
+seeds:
+  - 0
+
+# Number of views per jet, mapped to its registry pretrain run
+# (workflow/config/pretrain_runs.yaml). 4 views is the shared default run and the maximum:
+# more views do not fit a 24GB GPU at the shared batch size.
+sweep_runs:
+  "2": lgatr_views2
+  "3": lgatr_views3
+  "4": lgatr_default

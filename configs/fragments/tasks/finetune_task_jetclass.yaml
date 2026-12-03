@@ -1,0 +1,22 @@
+# Jet-classification task: finetuner class + JetClass data module. Layer
+# first in a finetune --config stack (sets model.class_path, which a later
+# fragment must never redeclare) - see finetune_skeleton.yaml. Pair with a
+# finetune_data_scalar_feature_mode_*.yaml fragment for scalar_feature_mode.
+model:
+  class_path: lijepa.finetune.classifier_finetuner.ClassifierFineTuner
+data:
+  class_path: lijepa.data.data_module.JetClassDataModule
+  init_args:
+    data_paths:
+      train_folder: /path/to/jetclass/train_out_10M
+      val_folder: /path/to/jetclass/val_out
+      test_folder: /path/to/jetclass/val_out
+      predict_folder: /path/to/jetclass/val_out
+    num_workers: 0
+    max_track_length:
+      - 128
+      - 128
+    data_config:
+      bin_size: 1000
+      shuffle: true
+      infinite: true

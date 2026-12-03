@@ -1,0 +1,22 @@
+# Shared finetuning skeleton: trainer shape and momentum_scale/checkpoint_path
+# defaults, constant across every scratch-or-pretrained, task, and
+# encoder combination. Layer a finetune_task_*.yaml fragment (sets
+# model.class_path + the data: block) *first* - jsonargparse's
+# subclass_mode_model needs class_path before any init_args-only fragment can
+# validate. Pair with the top-level --lightning_config argument
+# (lightning_config_finetune_pretrained.yaml, linked into model.init_args by
+# FineTuneCLI/CwolaFineTuneCLI, not settable via --config here).
+seed_everything: true
+trainer:
+  accelerator: gpu
+  strategy: auto
+  devices: 1
+  num_nodes: 1
+  precision: bf16-mixed
+  gradient_clip_val: 1.0
+  fast_dev_run: false
+  max_steps: 100000
+model:
+  init_args:
+    momentum_scale: 30.0
+    checkpoint_path: null

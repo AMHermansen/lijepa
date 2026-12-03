@@ -1,0 +1,8 @@
+# Kinematics stay in the vector channel; only non-kinematic scalars are fed
+# as scalar features. Pairs with an encoder that has a vector channel (LGATr).
+# CwolaFineTuneCLI's data block is flat, not class_path-polymorphic, so this
+# sets data.scalar_feature_mode directly rather than nesting under init_args
+# (contrast finetune_data_scalar_feature_mode_drop_kinematics.yaml, for every
+# other task). Layer after finetune_task_cwola.yaml.
+data:
+  scalar_feature_mode: drop_kinematics

@@ -1,0 +1,37 @@
+# RINO method block: the RINO-specific heads, losses and teacher schedule.
+# Layer on the same skeleton, encoder, pooling, data-mode and budget fragments as the LeJEPA
+# scalar-transformer baseline, plus the top-level --probe, --lightning_config and
+# --view_augmentation linked defaults, so the arm differs from LeJEPA only in this block.
+# teacher_momentum.total_steps and loss.teacher_temp_warmup_steps are sized to the pretrain
+# budget and set per run by the registry.
+model:
+  class_path: lijepa.ssl.rino.rino_module.RINO
+  init_args:
+    # 2 global (teacher + student) + 1 local (student only) + 1 original view.
+    num_global_views: 2
+    ibot_masking:
+      mask_ratio: 0.3
+    dino_head:
+      hidden_dim: 2048
+      bottleneck_dim: 256
+      num_layers: 3
+      output_dim: 4096
+      use_bn: false
+      dropout: 0.0
+    ibot_head:
+      hidden_dim: 2048
+      bottleneck_dim: 256
+      num_layers: 3
+      output_dim: 4096
+      use_bn: false
+    loss:
+      dino_weight: 1.0
+      ibot_weight: 1.0
+      koleo_weight: 1.0
+      student_temp: 0.10
+      teacher_temp_start: 0.04
+      teacher_temp_end: 0.07
+      sinkhorn_iters: 3
+    teacher_momentum:
+      start: 0.992
+      end: 1.0

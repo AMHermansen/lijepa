@@ -1,0 +1,9 @@
+# ScalarTransformer encoder geometry: 128 scalar dim, 6 blocks, 8 heads,
+# register token on. Head dim: max(128/8, 4) = 16.
+model:
+  init_args:
+    encoder:
+      scalar_dim: 128
+      num_blocks: 6
+      num_heads: 8
+      use_register_token: true

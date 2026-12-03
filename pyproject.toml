@@ -1,0 +1,41 @@
+[project]
+name = "lijepa"
+version = "0.1.0"
+description = "Self-supervised representation learning for jet tagging: LeJEPA, RINO, SSFM, and GPT pretraining, plus downstream evaluation."
+readme = "README.md"
+authors = [
+    { name = "Andreas Hermansen", email = "andreas.hermansen@unige.ch" }
+]
+requires-python = ">=3.11"
+dependencies = [
+    "awkward>=2.13.0",
+    "fastjet>=3.5.1.4",
+    "h5py>=3.15.1",
+    "jsonargparse[omegaconf,signatures]>=4.46.0",
+    "lgatr==1.4.4",
+    "matplotlib>=3.11.0",
+    "ml-utils",
+    "pandas>=2.3.3",
+    "pytorch-optimizer>=3.10.1",
+    "snakemake>=9.21.0",
+    "snakemake-executor-plugin-slurm>=2.7.0",
+    "torch==2.11",
+    "vector-quantize-pytorch>=1.32.0",
+    "wandb>=0.24.2",
+]
+
+[project.scripts]
+lijepa-finetune = "lijepa.scripts.finetune_main:main"
+lijepa-pretrain = "lijepa.scripts.pretrain_main:main"
+lijepa-cwola = "lijepa.scripts.cwola_main:main"
+lijepa-plot-benchmark = "lijepa.scripts.plot_finetune_benchmark:main"
+lijepa-fit-converged-probe = "lijepa.scripts.fit_converged_probe:main"
+lijepa-fit-frozen-heads = "lijepa.scripts.fit_frozen_heads:main"
+lijepa-collect-augmentation-finetune = "lijepa.scripts.collect_augmentation_finetune:main"
+
+[build-system]
+requires = ["uv_build>=0.10.0,<0.11.0"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+ml-utils = { git = "https://github.com/AMHermansen/ml_utils", rev = "8f130deb809ed85d441aacee4cecfe025f4f8668" }

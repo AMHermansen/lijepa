@@ -1,0 +1,17 @@
+# LGATrSlim encoder geometry: 96 scalar / 32 vector channels, 6 blocks, 8 heads.
+# Shared by every pretrain config using this geometry so it can't drift between
+# them - layer this as one of several --config files rather than copying these
+# values inline. Finetuning configs must load a checkpoint from this geometry
+# via configs/fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml, never a
+# differently-shaped encoder fragment.
+model:
+  init_args:
+    encoder:
+      scalar_dim: 96
+      vector_channels: 32
+      num_blocks: 6
+      num_heads: 8
+      use_spurion: true
+      beam_spurion: lightlike
+      beam_mirror: true
+      add_time_spurion: true

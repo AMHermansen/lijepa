@@ -1,0 +1,15 @@
+# Top-vs-QCD jet tagging task (Kasieczka/Butter et al., arXiv:1902.09914):
+# finetuner class + TopTag data module. Layer first in a finetune --config
+# stack (sets model.class_path, which a later fragment must never redeclare)
+# - see finetune_skeleton.yaml. Pair with a
+# finetune_data_scalar_feature_mode_*.yaml fragment for scalar_feature_mode.
+model:
+  class_path: lijepa.finetune.classifier_finetuner.ClassifierFineTuner
+data:
+  class_path: lijepa.data.toptag_dataset.TopTagDataModule
+  init_args:
+    data_paths:
+      train_file: /path/to/toptagging/train.h5
+      val_file: /path/to/toptagging/val.h5
+      test_file: /path/to/toptagging/test.h5
+    num_workers: 0

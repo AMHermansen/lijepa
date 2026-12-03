@@ -1,0 +1,10 @@
+# Finetune pooling head that loads the scalar_transformer_pooling_pretrain_class_attention.yaml head.
+model:
+  init_args:
+    pooling_head:
+      class_path: lijepa.encoders.pooling_head.ClassAttentionPoolingHead
+      init_args:
+        in_s_channels: 128
+        out_features: 128
+        num_blocks: 2
+        num_heads: 8

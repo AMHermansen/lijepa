@@ -1,0 +1,9 @@
+# LGATr pretrain pooling head: class-attention over the 96 scalar channels plus the 32 vector-channel
+# Minkowski invariants (128-wide input). Same head geometry as every other pooled method.
+model:
+  init_args:
+    use_vector_invariants: true
+    pooling:
+      num_layers: 2
+      num_heads: 8
+      embedding_dim: 128

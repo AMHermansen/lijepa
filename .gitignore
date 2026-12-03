@@ -1,0 +1,32 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+.idea/
+
+# Logs and job outputs
+*.out
+*.log
+slurm-*.txt
+lightning_logs/
+
+# Snakemake
+.snakemake/
+
+# Stray local run artifacts
+/config.yaml
+/checkpoints/
+
+# Repo-local plot outputs (lejepa_views_sweep writes plots/<sweep_name>/)
+/plots/
+
+# Local-only directories
+/tests_full/
+/personal_notes/
+/local_notes/

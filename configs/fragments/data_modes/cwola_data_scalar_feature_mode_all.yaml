@@ -1,0 +1,8 @@
+# Momentum/energy enter as ordinary scalar features - for encoders with no
+# vector channel (ScalarTransformer). CwolaFineTuneCLI's data block is flat,
+# not class_path-polymorphic, so this sets data.scalar_feature_mode directly
+# rather than nesting under init_args (contrast
+# finetune_data_scalar_feature_mode_all.yaml, for every other task). Layer
+# after finetune_task_cwola.yaml.
+data:
+  scalar_feature_mode: all

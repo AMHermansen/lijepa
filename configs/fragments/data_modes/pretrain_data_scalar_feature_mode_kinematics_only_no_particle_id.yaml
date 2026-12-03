@@ -1,0 +1,10 @@
+# Inputs of a dataset with 4-momentum only (no impact parameters, no particle ID),
+# e.g. top tagging: the seven kinematic scalar features and no particle-ID embedding in
+# the encoder (the JetClass IDs in the batch are ignored). Pairs with an encoder that has
+# no vector channel (ScalarTransformer).
+data:
+  scalar_feature_mode: kinematics_only
+model:
+  init_args:
+    encoder:
+      use_particle_id: false

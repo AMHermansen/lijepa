@@ -1,0 +1,6 @@
+# The seven kinematic scalar features, for a dataset with no impact parameters (top tagging).
+# Pairs with a checkpoint pretrained with pretrain_data_scalar_feature_mode_kinematics_only_no_particle_id.yaml.
+# Layer after a finetune_task_*.yaml fragment (which sets data.class_path).
+data:
+  init_args:
+    scalar_feature_mode: kinematics_only

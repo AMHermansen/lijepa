@@ -1,0 +1,6 @@
+# Momentum/energy enter as ordinary scalar features - for encoders with no
+# vector channel (ScalarTransformer). Layer after a finetune_task_*.yaml
+# fragment (which sets data.class_path).
+data:
+  init_args:
+    scalar_feature_mode: all

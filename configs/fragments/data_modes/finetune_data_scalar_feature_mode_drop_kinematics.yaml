@@ -1,0 +1,6 @@
+# Kinematics stay in the vector channel; only non-kinematic scalars are fed
+# as scalar features. Pairs with an encoder that has a vector channel (LGATr).
+# Layer after a finetune_task_*.yaml fragment (which sets data.class_path).
+data:
+  init_args:
+    scalar_feature_mode: drop_kinematics

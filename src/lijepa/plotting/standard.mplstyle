@@ -1,0 +1,51 @@
+figure.facecolor: "#fcfcfb"
+savefig.facecolor: "#fcfcfb"
+axes.facecolor: "#fcfcfb"
+
+text.color: "#0b0b0b"
+axes.labelcolor: "#0b0b0b"
+axes.edgecolor: "#52514e"
+axes.titlecolor: "#0b0b0b"
+
+xtick.color: "#52514e"
+ytick.color: "#52514e"
+xtick.labelcolor: "#52514e"
+ytick.labelcolor: "#52514e"
+
+axes.grid: True
+axes.axisbelow: True
+grid.color: "#e1e0d9"
+grid.linewidth: 0.8
+
+axes.spines.top: False
+axes.spines.right: False
+
+legend.frameon: False
+
+figure.dpi: 150
+savefig.dpi: 150
+savefig.bbox: standard
+
+figure.constrained_layout.use: True
+# 15 cm x 7.5 cm (2:1); a 3:1 figure keeps the width and shrinks the height.
+figure.figsize: 5.905511811, 2.952755906
+
+lines.linewidth: 1.2
+lines.markersize: 4.0
+pdf.fonttype: 42
+
+font.family: serif
+font.serif: Nimbus Roman
+font.size: 10.0
+axes.labelsize: 10.0
+axes.titlesize: 10.0
+xtick.labelsize: 10.0
+ytick.labelsize: 10.0
+legend.fontsize: 8.0
+legend.title_fontsize: 8.0
+
+mathtext.fontset: custom
+mathtext.rm: Nimbus Roman
+mathtext.cal: Nimbus Roman:italic
+mathtext.it: Nimbus Roman:italic
+mathtext.bf: Nimbus Roman:bold

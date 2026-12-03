@@ -1,0 +1,11 @@
+# Beam-axis spurion removed from an LGATr finetune encoder_backbone fragment -
+# use_spurion must match the pretrain config or checkpoint loading fails on
+# missing/unexpected keys. Layer after an lgatr_encoder_finetune_*.yaml
+# geometry fragment. Finetunes in 32-true, the precision these encoders were pretrained in.
+trainer:
+  precision: 32-true
+model:
+  init_args:
+    encoder_backbone:
+      init_args:
+        use_spurion: false

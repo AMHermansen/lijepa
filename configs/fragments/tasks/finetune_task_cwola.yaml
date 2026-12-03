@@ -1,0 +1,20 @@
+# CWoLa weakly-supervised anomaly-detection task: finetuner class + data
+# paths. Uses lijepa-cwola (CwolaFineTuneCLI); the data block is flat, not
+# class_path-polymorphic, so pair with a cwola_data_scalar_feature_mode_*.yaml
+# fragment (not a finetune_data_scalar_feature_mode_*.yaml one - those target
+# data.init_args, which does not exist here). Layer first in a finetune
+# --config stack (sets model.class_path, which a later fragment must never
+# redeclare) - see finetune_skeleton.yaml.
+model:
+  class_path: lijepa.finetune.cwola_finetuner.CwolaFineTuner
+data:
+  data_paths:
+    train_folder: /path/to/jetclass/train_out_10M
+    val_folder: /path/to/jetclass/val_out
+    test_folder: /path/to/jetclass/val_out
+    predict_folder: /path/to/jetclass/val_out
+  signal_process: TTBar
+  background_process: ZJetsToNuNu
+  train_num_background: 500000
+  num_workers: 0
+  max_track_length: 128

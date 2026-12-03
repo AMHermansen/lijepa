@@ -1,0 +1,7 @@
+# Angular scalars only (delta_eta, delta_phi, delta_r), for a dataset with no impact parameters
+# (top tagging); kinematics stay in the vector channel. Pairs with a checkpoint pretrained with
+# pretrain_data_scalar_feature_mode_angular_only_no_particle_id.yaml.
+# Layer after a finetune_task_*.yaml fragment (which sets data.class_path).
+data:
+  init_args:
+    scalar_feature_mode: angular_only

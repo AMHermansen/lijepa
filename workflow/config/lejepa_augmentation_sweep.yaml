@@ -1,0 +1,74 @@
+base_output_dir: /path/to/lijepa_outputs/lejepa_augmentation_sweep
+project_name: lijepa_example
+
+# One finetune + final validate per (finetune arm, finetune seed). Every finetune starts from the
+# checkpoint of the single pretrain seed, so the seeds measure finetuning noise only.
+pretrain_seed: 0
+seeds: [0, 1, 2, 3, 4]
+# The arms finetuned: LGATr with and without spurions under the two SO(1,3) views.
+finetune_arms:
+  lgatr_rino_so13: {encoder: lgatr, augmentation: rino_so13}
+  lgatr_default: {encoder: lgatr, augmentation: jetclr_so13}
+  lgatr_nospurion_impact_rino_so13: {encoder: lgatr_nospurion, augmentation: rino_so13}
+  lgatr_nospurion_impact_jetclr_so13: {encoder: lgatr_nospurion, augmentation: jetclr_so13}
+
+# Finetune-side fragment stack of each finetune arm; the arm name is a registry run name
+# (workflow/config/pretrain_runs.yaml) that fully specifies its pretrain stack and view
+# augmentation. The stack's encoder dims must agree with the run's pretrain geometry. Every
+# arm in comparison_arms below is a registry run too, but only the finetune_arms are finetuned.
+lgatr_finetune_config_names: &lgatr_finetune_config_names
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_drop_kinematics.yaml
+lgatr_nospurion_finetune_config_names: &lgatr_nospurion_finetune_config_names
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/encoders/lgatr_encoder_finetune_nospurion.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_impact_params_only.yaml
+
+# LGATr with drop_kinematics: momenta enter through the vector channel. The nospurion arms use
+# impact-parameter scalars and are exactly SO(1,3)-invariant.
+augmentation_points:
+  lgatr_rino_so13:
+    finetune_config_names: *lgatr_finetune_config_names
+  lgatr_default:
+    finetune_config_names: *lgatr_finetune_config_names
+  lgatr_nospurion_impact_rino_so13:
+    finetune_config_names: *lgatr_nospurion_finetune_config_names
+  lgatr_nospurion_impact_jetclr_so13:
+    finetune_config_names: *lgatr_nospurion_finetune_config_names
+
+train_command: lijepa-finetune fit
+validate_command: lijepa-finetune validate
+finetune_train_limit_samples: 100000
+finetune_val_limit_samples: 20000
+metric_name: val/acc
+metric_mode: max
+
+# Arms drawn by scripts/plot_augmentation_comparison.py (rule plot_augmentation_comparison):
+# the comparison_augmentation_order regimes on each encoder (lgatr_nospurion has a subset),
+# read back from each SSL pretrain's converged probe report. Bar colour is per augmentation;
+# the encoder sub-groups are separated by a gap.
+comparison_encoder_order: [lgatr, lgatr_nospurion, transformer]
+comparison_augmentation_order: [rino_so13, rino, jetclr, jetclr_so13, so13_only, so13_masked, mask_only]
+comparison_arms:
+  lgatr_rino_so13: {encoder: lgatr, augmentation: rino_so13}
+  lgatr_rino: {encoder: lgatr, augmentation: rino}
+  lgatr_jetclr: {encoder: lgatr, augmentation: jetclr}
+  lgatr_default: {encoder: lgatr, augmentation: jetclr_so13}
+  lgatr_so13_only: {encoder: lgatr, augmentation: so13_only}
+  lgatr_so13_masked: {encoder: lgatr, augmentation: so13_masked}
+  lgatr_baseline: {encoder: lgatr, augmentation: mask_only}
+  lgatr_nospurion_impact_rino_so13: {encoder: lgatr_nospurion, augmentation: rino_so13}
+  lgatr_nospurion_impact_rino: {encoder: lgatr_nospurion, augmentation: rino}
+  lgatr_nospurion_impact_jetclr: {encoder: lgatr_nospurion, augmentation: jetclr}
+  lgatr_nospurion_impact_jetclr_so13: {encoder: lgatr_nospurion, augmentation: jetclr_so13}
+  transformer_rino_so13: {encoder: transformer, augmentation: rino_so13}
+  transformer_rino: {encoder: transformer, augmentation: rino}
+  transformer_jetclr: {encoder: transformer, augmentation: jetclr}
+  transformer_default: {encoder: transformer, augmentation: jetclr_so13}
+  transformer_so13_only: {encoder: transformer, augmentation: so13_only}
+  transformer_so13_masked: {encoder: transformer, augmentation: so13_masked}
+  transformer_baseline: {encoder: transformer, augmentation: mask_only}

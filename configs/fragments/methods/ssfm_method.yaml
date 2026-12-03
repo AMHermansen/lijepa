@@ -1,0 +1,21 @@
+# SetToSetFlowMatching method block: the flow-matching decoder, view masking and flow loss.
+# Layer on the same skeleton, baseline scalar-transformer encoder, class-attention pooling,
+# data-mode and budget fragments as the LeJEPA scalar-transformer baseline, plus the top-level
+# --probe, --lightning_config and --view_augmentation linked defaults, so the arm differs from
+# LeJEPA only in this block. The registry sets decoder.style per arm
+# (cross_attention / memory_token / adaln).
+model:
+  class_path: lijepa.ssl.ssfm.ssfm_module.SetToSetFlowMatching
+  init_args:
+    decoder:
+      style: cross_attention
+      dim: 128
+      num_blocks: 3
+      num_heads: 4
+      time_num_frequencies: 16
+    masking:
+      visible_keep_fraction_min: 0.7
+      visible_keep_fraction_max: 0.7
+      validation_keep_fraction: 0.5
+    flow:
+      id_loss_weight: 1.0

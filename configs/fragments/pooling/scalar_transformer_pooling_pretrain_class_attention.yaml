@@ -1,0 +1,8 @@
+# ScalarTransformer pretrain pooling head (LeJEPA, RINO, SSFM): class-attention over the 128 scalar
+# channels. Same head geometry as every other pooled method.
+model:
+  init_args:
+    pooling:
+      num_layers: 2
+      num_heads: 8
+      embedding_dim: 128

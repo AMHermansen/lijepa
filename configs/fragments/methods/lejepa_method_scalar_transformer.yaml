@@ -1,0 +1,13 @@
+# ScalarTransformerLeJEPA method default: regularizer shared by every arm
+# using this SSL method. Layer an encoder-geometry, pooling,
+# data_scalar_feature_mode_*, and pretrain_budget_* fragment on top, plus the
+# top-level --probe, --lightning_config, --view_augmentation arguments
+# (linked into model.init_args by SSLPretrainCLI, not settable via --config
+# here).
+model:
+  class_path: lijepa.ssl.lejepa.lejepa_scalar_transformer_module.ScalarTransformerLeJEPA
+  init_args:
+    regularizer:
+      projection_dim: 16
+      num_slices: 256
+      lamb: 0.02

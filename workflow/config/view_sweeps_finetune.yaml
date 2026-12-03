@@ -1,0 +1,14 @@
+# Finetune recipe of the num_views sweep. Outputs sit under <finetune_root>/<output_name>/<registry run>.
+output_name: view_sweeps_jetclass_100k
+train_command: lijepa-finetune fit
+validate_command: lijepa-finetune validate
+finetune_train_config_names:
+  - fragments/tasks/finetune_task_jetclass.yaml
+  - fragments/skeletons/finetune_skeleton.yaml
+  - fragments/encoders/lgatr_encoder_finetune_96s32v8h_6blk.yaml
+  - fragments/data_modes/finetune_data_scalar_feature_mode_drop_kinematics.yaml
+# Finetune val is capped relative to the train cap (100k train -> 20k val).
+finetune_train_limit_samples: 100000
+finetune_val_limit_samples: 20000
+metric_name: val/acc
+metric_mode: max

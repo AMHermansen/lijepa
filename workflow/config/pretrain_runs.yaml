@@ -1,0 +1,164 @@
+# Every SSL pretrain run any workflow trains. A run is addressed by name; its output lives at
+# <pretrain_root>/<name>/ssl/seed<N>/ and its WandB display name is `pretrain_<name>_seed<N>`.
+# Workflows share a run by naming it, so list each configuration under one name only.
+pretrain_root: /path/to/lijepa_outputs/pretrain
+
+settings:
+  wandb_project: lijepa_example
+  train_command: lijepa-pretrain fit
+  max_steps: 200000
+  warmup_steps: 5000
+  val_limit_samples: 100000
+  metric_name: val/acc_probe_mlp
+  metric_mode: max
+
+# YAML anchor sources only; the loader ignores this block. Each preset lists the full
+# view_augmentation leaf set of one augmentation recipe on top of the linked default.
+presets:
+  vaug_plain: &vaug_plain
+    view_augmentation.keep_fraction_min: 0.7
+    view_augmentation.keep_fraction_max: 0.7
+    view_augmentation.smear_strength: 0.0
+    view_augmentation.smear_pt_clip_min: 1.0
+    view_augmentation.collinear_fill: false
+    view_augmentation.collinear_split_count_fraction_min: 0.1
+    view_augmentation.collinear_split_count_fraction_max: 0.5
+    view_augmentation.lorentz_boost_sigma: 0.0
+    view_augmentation.lorentz_rotation: false
+  vaug_jetclr: &vaug_jetclr
+    <<: *vaug_plain
+    view_augmentation.smear_strength: 0.1
+    view_augmentation.smear_pt_clip_min: 0.1
+    view_augmentation.collinear_fill: true
+  vaug_so13_only: &vaug_so13_only
+    <<: *vaug_plain
+    view_augmentation.keep_fraction_min: 1.0
+    view_augmentation.keep_fraction_max: 1.0
+    view_augmentation.lorentz_boost_sigma: 0.3
+    view_augmentation.lorentz_rotation: true
+  vaug_so13_masked: &vaug_so13_masked
+    <<: *vaug_plain
+    view_augmentation.lorentz_boost_sigma: 0.3
+    view_augmentation.lorentz_rotation: true
+  vaug_rino: &vaug_rino
+    <<: *vaug_plain
+    view_augmentation.recluster_subjet_counts: [1, 2, 3, 4, 8, 16, 32, 64]
+    data.subjet_counts: [1, 2, 3, 4, 8, 16, 32, 64]
+  vaug_rino_so13: &vaug_rino_so13
+    <<: *vaug_rino
+    view_augmentation.lorentz_boost_sigma: 0.3
+    view_augmentation.lorentz_rotation: true
+
+  # Fragment roles of the exactly SO(1,3)-invariant LGATr arms: no spurion, impact-parameter scalars only.
+  nospurion_impact_fragments: &nospurion_impact_fragments
+    spurion: fragments/encoders/lgatr_encoder_pretrain_nospurion.yaml
+    data_mode: fragments/data_modes/pretrain_data_scalar_feature_mode_impact_params_only.yaml
+
+  # SSFM and RINO stack on the scalar-transformer baseline encoder and pooling fragments.
+  ssfm_stack: &ssfm_stack
+    - fragments/skeletons/pretrain_skeleton_jetclass.yaml
+    - fragments/methods/ssfm_method.yaml
+    - fragments/encoders/scalar_transformer_encoder_pretrain_128d_8h_6blk.yaml
+    - fragments/pooling/scalar_transformer_pooling_pretrain_class_attention.yaml
+    - fragments/data_modes/pretrain_data_scalar_feature_mode_all.yaml
+    - fragments/budgets/pretrain_budget_ablation_single_gpu.yaml
+  # JetGPT keeps its own causal encoder block in its method fragment and trains no pooling head.
+  gpt_stack: &gpt_stack
+    - fragments/skeletons/pretrain_skeleton_jetclass.yaml
+    - fragments/methods/omnijet_gpt_method.yaml
+    - fragments/data_modes/pretrain_data_scalar_feature_mode_all.yaml
+    - fragments/budgets/pretrain_budget_ablation_single_gpu.yaml
+
+runs:
+  # Baseline of every workflow: family default stack (class-attention pooling), linked-default view
+  # augmentation (4 views, keep 0.7, smear 0.1/clip 0.1, collinear fill, boost 0.3, rotation),
+  # laplace regularizer with a 16-dim projection.
+  lgatr_default: {family: lgatr}
+  transformer_default: {family: scalar_transformer}
+
+  # Views sweep: num_views 4 is lgatr_default.
+  lgatr_views2: {family: lgatr, overrides: {view_augmentation.num_views: 2}}
+  lgatr_views3: {family: lgatr, overrides: {view_augmentation.num_views: 3}}
+
+  # Augmentation sweep.
+  lgatr_baseline: {family: lgatr, overrides: *vaug_plain}
+  lgatr_jetclr: {family: lgatr, overrides: *vaug_jetclr}
+  lgatr_rino: {family: lgatr, overrides: *vaug_rino}
+  transformer_baseline: {family: scalar_transformer, overrides: *vaug_plain}
+  transformer_jetclr: {family: scalar_transformer, overrides: *vaug_jetclr}
+  transformer_rino: {family: scalar_transformer, overrides: *vaug_rino}
+  lgatr_rino_so13: {family: lgatr, overrides: *vaug_rino_so13}
+  transformer_rino_so13: {family: scalar_transformer, overrides: *vaug_rino_so13}
+  # SO(1,3) as the only view augmentation: no masking, smearing, collinear fill or reclustering.
+  lgatr_so13_only: {family: lgatr, overrides: *vaug_so13_only}
+  transformer_so13_only: {family: scalar_transformer, overrides: *vaug_so13_only}
+  # SO(1,3) on top of the plain keep-fraction masking.
+  lgatr_so13_masked: {family: lgatr, overrides: *vaug_so13_masked}
+  transformer_so13_masked: {family: scalar_transformer, overrides: *vaug_so13_masked}
+  # Exactly SO(1,3)-invariant arms. They train in 32-true so the invariance is exact; float32
+  # attention takes a dense fallback several times slower than the bf16 varlen kernel.
+  lgatr_nospurion_impact_rino_so13:
+    family: lgatr
+    fragments: *nospurion_impact_fragments
+    overrides: {<<: *vaug_rino_so13, trainer.precision: 32-true}
+  lgatr_nospurion_impact_rino:
+    family: lgatr
+    fragments: *nospurion_impact_fragments
+    overrides: {<<: *vaug_rino, trainer.precision: 32-true}
+  lgatr_nospurion_impact_jetclr:
+    family: lgatr
+    fragments: *nospurion_impact_fragments
+    overrides: {<<: *vaug_jetclr, trainer.precision: 32-true}
+  lgatr_nospurion_impact_jetclr_so13:
+    family: lgatr
+    fragments: *nospurion_impact_fragments
+    overrides: {trainer.precision: 32-true}
+
+  # Linsep comparison: SSFM and GPT take the shared linked defaults; their modules ignore view_augmentation.
+  ssfm_cross_attention:
+    config_names: *ssfm_stack
+    overrides: {model.init_args.decoder.style: cross_attention}
+  ssfm_memory_token:
+    config_names: *ssfm_stack
+    overrides: {model.init_args.decoder.style: memory_token}
+  ssfm_adaln:
+    config_names: *ssfm_stack
+    overrides: {model.init_args.decoder.style: adaln}
+  omnijet_gpt_vq:
+    config_names: *gpt_stack
+  omnijet_gpt_vq_id:
+    config_names: *gpt_stack
+    overrides:
+      model.init_args.objective.predict_particle_id: true
+  omnijet_gpt_vq_ip:
+    config_names: *gpt_stack
+    overrides:
+      model.init_args.objective.predict_impact_parameters: true
+  omnijet_gpt_vq_id_ip:
+    config_names: *gpt_stack
+    overrides:
+      model.init_args.objective.predict_particle_id: true
+      model.init_args.objective.predict_impact_parameters: true
+  rino_scalar:
+    config_names:
+      - fragments/skeletons/pretrain_skeleton_jetclass.yaml
+      - fragments/methods/rino_method_scalar_transformer.yaml
+      - fragments/encoders/scalar_transformer_encoder_pretrain_128d_8h_6blk.yaml
+      - fragments/pooling/scalar_transformer_pooling_pretrain_class_attention.yaml
+      - fragments/data_modes/pretrain_data_scalar_feature_mode_all.yaml
+      - fragments/budgets/pretrain_budget_ablation_single_gpu.yaml
+    overrides:
+      model.init_args.teacher_momentum.total_steps: 200000
+      model.init_args.loss.teacher_temp_warmup_steps: 40000
+
+  # Top-tagging inputs: the dataset has 4-momenta only, so these runs pretrain on JetClass with just the
+  # input features top tagging provides (no impact parameters, no particle-ID embedding). Each differs
+  # from its baseline only in that input specification.
+  lgatr_toptag_inputs:
+    family: lgatr
+    fragments:
+      data_mode: fragments/data_modes/pretrain_data_scalar_feature_mode_angular_only_no_particle_id.yaml
+  scalar_transformer_toptag_inputs:
+    family: scalar_transformer
+    fragments:
+      data_mode: fragments/data_modes/pretrain_data_scalar_feature_mode_kinematics_only_no_particle_id.yaml

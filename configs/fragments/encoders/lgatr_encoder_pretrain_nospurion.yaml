@@ -1,0 +1,7 @@
+# Beam-axis spurion removed from an LGATr pretrain encoder fragment, so the
+# geometric-algebra encoder path is globally Lorentz-equivariant. Layer after
+# an lgatr_encoder_pretrain_*.yaml geometry fragment.
+model:
+  init_args:
+    encoder:
+      use_spurion: false

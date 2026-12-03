@@ -1,0 +1,12 @@
+num_views: 4
+keep_fraction_min: 0.7
+keep_fraction_max: 0.7
+include_full_view: true
+smear_strength: 0.1
+smear_pt_clip_min: 0.1
+collinear_fill: true
+collinear_split_count_fraction_min: 0.1
+collinear_split_count_fraction_max: 0.5
+recluster_subjet_counts: null
+lorentz_boost_sigma: 0.3
+lorentz_rotation: true

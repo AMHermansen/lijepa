@@ -1,0 +1,9 @@
+# Weight-free pooling head for a 128-scalar-dim causal encoder (JetGPT) probed on its last-token
+# latent, as in its pretraining probe. Used by every GPT finetune mode: the head has no weights,
+# so the encoder output feeds the task head directly.
+model:
+  init_args:
+    pooling_head:
+      class_path: lijepa.encoders.pooling_head.LastTokenPoolingHead
+      init_args:
+        in_s_channels: 128

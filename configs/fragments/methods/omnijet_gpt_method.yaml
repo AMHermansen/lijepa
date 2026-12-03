@@ -1,0 +1,23 @@
+# JetGPT (OmniJet-alpha style) method block: frozen VQ-VAE tokenizer plus the causal
+# scalar-transformer encoder geometry. JetGPT is causal and has no register token, so it keeps
+# its own encoder block instead of the baseline encoder fragment, and it trains no pooling head
+# (finetuning reads the last-token latent through a weight-free head). Layer on the same skeleton, data-mode and budget fragments as
+# the LeJEPA baseline, plus the top-level --probe, --lightning_config and --view_augmentation
+# linked defaults.
+#
+# tokenizer.checkpoint_path must point at the tensor state dict produced from a pretrained
+# OmniJet-alpha VQ-VAE checkpoint (github.com/uhh-pd-ml/omnijet_alpha,
+# checkpoints/download_checkpoints.sh) by
+#   python -m lijepa.ssl.gpt.omnijet_checkpoint_conversion model_ckpt.ckpt tokenizer.pt
+# The sibling config.yaml is read for the codebook size and feature preprocessing.
+# num_scalar_features / num_discrete_classes are auto-linked by SSLPretrainCLI.
+model:
+  class_path: lijepa.ssl.gpt.jet_gpt_module.JetGPT
+  init_args:
+    tokenizer:
+      checkpoint_path: /path/to/omnijet_alpha_tokenizer/tokenizer.pt
+    encoder:
+      scalar_dim: 128
+      num_blocks: 6
+      num_heads: 8
+      max_sequence_length: 130

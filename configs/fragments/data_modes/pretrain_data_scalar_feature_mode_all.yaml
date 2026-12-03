@@ -1,0 +1,4 @@
+# Momentum/energy enter as ordinary scalar features - for encoders with no
+# vector channel (ScalarTransformer).
+data:
+  scalar_feature_mode: all
