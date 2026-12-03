@@ -1,5 +1,7 @@
 # lijepa
 
+Code for the paper [Lorentz symmetry in self-supervised representation learning](https://arxiv.org/abs/2611.31011v2).
+
 Self-supervised representation learning for particle jets. Four pretraining methods share one data
 pipeline and one encoder geometry, and their checkpoints are evaluated with frozen probes and
 downstream finetuning:
@@ -86,3 +88,16 @@ Paths:
 The GPT runs load an OmniJet-alpha VQ-VAE tokenizer (github.com/uhh-pd-ml/omnijet_alpha) converted
 once with `python -m lijepa.ssl.gpt.omnijet_checkpoint_conversion model_ckpt.ckpt tokenizer.pt`.
 
+## Citation
+
+```bibtex
+@misc{hermansen2026lorentzsymmetryselfsupervisedrepresentation,
+      title={Lorentz symmetry in self-supervised representation learning},
+      author={Andreas Hermansen and Tobias Golling and Slava Voloshynovskiy},
+      year={2026},
+      eprint={2611.31011},
+      archivePrefix={arXiv},
+      primaryClass={hep-ph},
+      url={https://arxiv.org/abs/2611.31011},
+}
+```
