@@ -6,8 +6,7 @@ Self-supervised representation learning for particle jets. Four pretraining meth
 pipeline and one encoder geometry, and their checkpoints are evaluated with frozen probes and
 downstream finetuning:
 
-- **LeJEPA**: Siamese encoder on independently augmented views, view-invariance loss plus a SIGReg-style
-  anti-collapse regularizer.
+- **LeJEPA**: View-invariance loss plus a SIGReg.
 - **RINO**: DINOv2/iBOT-style teacher/student self-distillation.
 - **SSFM**: set-to-set flow matching conditioned on the pooled jet embedding.
 - **GPT**: causal next-token prediction over frozen OmniJet-alpha VQ-VAE tokens, with
